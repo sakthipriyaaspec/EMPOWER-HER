@@ -1,0 +1,1822 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<link rel="icon" type="image/svg+xml" href="/vite.svg" />
+		<meta name="generator" content="Hostinger Horizons" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Hostinger Horizons</title>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.jsx"></script>
+	</body>
+</html>
+-------------------------------------------------------------------------------------------------------------------------
+{
+  "name": "web-app",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host :: --port 3000",
+    "build": "node tools/generate-llms.js || true && vite build",
+    "preview": "vite preview --host :: --port 3000"
+  },
+  "dependencies": {
+    "@radix-ui/react-alert-dialog": "^1.0.5",
+    "@radix-ui/react-avatar": "^1.0.3",
+    "@radix-ui/react-checkbox": "^1.0.4",
+    "@radix-ui/react-dialog": "^1.0.5",
+    "@radix-ui/react-dropdown-menu": "^2.0.5",
+    "@radix-ui/react-label": "^2.0.2",
+    "@radix-ui/react-slider": "^1.1.2",
+    "@radix-ui/react-slot": "^1.0.2",
+    "@radix-ui/react-tabs": "^1.0.4",
+    "@radix-ui/react-toast": "^1.1.5",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.0.0",
+    "framer-motion": "^10.16.4",
+    "lucide-react": "^0.285.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-helmet": "^6.1.0",
+    "react-icons": "^4.11.0",
+    "react-router-dom": "^6.16.0",
+    "tailwind-merge": "^1.14.0",
+    "tailwindcss-animate": "^1.0.7"
+  },
+  "devDependencies": {
+    "@babel/generator": "^7.27.0",
+    "@babel/parser": "^7.27.0",
+    "@babel/traverse": "^7.27.0",
+    "@babel/types": "^7.27.0",
+    "@types/node": "^20.8.3",
+    "@types/react": "^18.2.15",
+    "@types/react-dom": "^18.2.7",
+    "@vitejs/plugin-react": "^4.0.3",
+    "autoprefixer": "^10.4.16",
+    "eslint": "^8.57.1",
+    "eslint-config-react-app": "^7.0.1",
+    "postcss": "^8.4.31",
+    "tailwindcss": "^3.3.3",
+    "terser": "^5.39.0",
+    "vite": "^4.4.5"
+  }
+}
+---------------------------------------------------------------------------------------------------------------------
+export default {
+	plugins: {
+		tailwindcss: {},
+		autoprefixer: {},
+	},
+};
+-------------------------------------------------------------------------------------------------------------------
+import React from 'react';
+import { Helmet } from 'react-helmet';
+import Hero from '@/components/Hero';
+import Quiz from '@/components/Quiz';
+import Results from '@/components/Results';
+import { Toaster } from '@/components/ui/toaster';
+
+function App() {
+  const [quizStarted, setQuizStarted] = React.useState(false);
+  const [quizCompleted, setQuizCompleted] = React.useState(false);
+  const [quizData, setQuizData] = React.useState(null);
+
+  const handleStartQuiz = () => {
+    setQuizStarted(true);
+    setTimeout(() => {
+      document.getElementById('quiz-section')?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
+  const handleQuizComplete = (data) => {
+    setQuizData(data);
+    setQuizCompleted(true);
+    setTimeout(() => {
+      document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
+  const handleRestartQuiz = () => {
+    setQuizStarted(false);
+    setQuizCompleted(false);
+    setQuizData(null);
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100);
+  };
+
+  return (
+    <>
+      <Helmet>
+        <title>EmpowerHer - Women Empowerment & Entrepreneurship Platform</title>
+        <meta name="description" content="Discover your entrepreneurial potential with EmpowerHer. Take our personalized quiz to get tailored business ideas, mentorship guidance, and resources for women in business, STEM, and innovation." />
+      </Helmet>
+      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-pink-800 to-orange-600">
+        <Hero onStartQuiz={handleStartQuiz} />
+        
+        {quizStarted && !quizCompleted && (
+          <div id="quiz-section">
+            <Quiz onComplete={handleQuizComplete} />
+          </div>
+        )}
+        
+        {quizCompleted && quizData && (
+          <div id="results-section">
+            <Results data={quizData} onRestart={handleRestartQuiz} />
+          </div>
+        )}
+        
+        <Toaster />
+      </div>
+    </>
+  );
+}
+
+export default App;
+------------------------------------------------------------------------------------------------------------------------
+import React from 'react';
+import { motion } from 'framer-motion';
+import { FaRocket, FaLightbulb, FaDollarSign, FaChartLine, FaHeart, FaStar } from 'react-icons/fa';
+
+const BusinessIdeas = ({ analysis }) => {
+  const ideas = generateBusinessIdeas(analysis);
+
+  return (
+    <div className="space-y-8">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-center mb-8"
+      >
+        <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 flex items-center justify-center gap-3">
+          <FaLightbulb className="text-yellow-400" />
+          Your Personalized Business Ideas
+          <FaRocket className="text-orange-400" />
+        </h2>
+        <p className="text-purple-200 text-lg">
+          Based on your unique profile, here are tailored business opportunities perfect for you
+        </p>
+      </motion.div>
+
+      <div className="grid gap-8">
+        {ideas.map((idea, index) => (
+          <BusinessIdeaCard key={index} idea={idea} index={index} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const BusinessIdeaCard = ({ idea, index }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay: index * 0.2 }}
+      whileHover={{ scale: 1.02, y: -5 }}
+      className="bg-gradient-to-br from-purple-800/60 to-pink-800/60 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border border-white/20"
+    >
+      <div className="flex items-start gap-4 mb-6">
+        <div className="text-5xl">{idea.icon}</div>
+        <div className="flex-1">
+          <h3 className="text-2xl md:text-3xl font-bold text-white mb-2">
+            {idea.name}
+          </h3>
+          <p className="text-purple-200 text-lg leading-relaxed">
+            {idea.description}
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        {/* Why It Suits You */}
+        <div className="bg-white/5 rounded-2xl p-5 border border-white/10">
+          <div className="flex items-center gap-2 mb-3">
+            <FaStar className="text-yellow-400 text-xl" />
+            <h4 className="text-xl font-semibold text-white">Why This Suits You</h4>
+          </div>
+          <p className="text-purple-100 leading-relaxed">{idea.whySuitable}</p>
+        </div>
+
+        {/* Startup Requirements */}
+        <div className="bg-white/5 rounded-2xl p-5 border border-white/10">
+          <div className="flex items-center gap-2 mb-3">
+            <FaDollarSign className="text-green-400 text-xl" />
+            <h4 className="text-xl font-semibold text-white">Startup Requirements</h4>
+          </div>
+          <ul className="space-y-2 text-purple-100">
+            {idea.requirements.map((req, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <span className="text-pink-400 mt-1">•</span>
+                <span>{req}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Potential Impact */}
+        <div className="bg-white/5 rounded-2xl p-5 border border-white/10">
+          <div className="flex items-center gap-2 mb-3">
+            <FaChartLine className="text-blue-400 text-xl" />
+            <h4 className="text-xl font-semibold text-white">Potential Impact & Growth</h4>
+          </div>
+          <p className="text-purple-100 leading-relaxed">{idea.impact}</p>
+        </div>
+
+        {/* Wellness Tips */}
+        <div className="bg-white/5 rounded-2xl p-5 border border-white/10">
+          <div className="flex items-center gap-2 mb-3">
+            <FaHeart className="text-pink-400 text-xl" />
+            <h4 className="text-xl font-semibold text-white">Wellness Tips</h4>
+          </div>
+          <p className="text-purple-100 leading-relaxed">{idea.wellnessTips}</p>
+        </div>
+
+        {/* Next Steps */}
+        <div className="bg-gradient-to-r from-pink-500/20 to-purple-500/20 rounded-2xl p-5 border border-pink-400/30">
+          <div className="flex items-center gap-2 mb-3">
+            <FaRocket className="text-orange-400 text-xl" />
+            <h4 className="text-xl font-semibold text-white">Next Steps & Resources</h4>
+          </div>
+          <ul className="space-y-2 text-purple-100">
+            {idea.nextSteps.map((step, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <span className="text-yellow-400 font-bold mt-1">{i + 1}.</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const generateBusinessIdeas = (analysis) => {
+  const data = analysis.rawData;
+  const q1 = data[1]; // Area of interest
+  const q4 = data[4]; // Personality
+  const q5 = data[5]; // Financial
+  const q9 = data[9]; // Skills
+  const q10 = data[10]; // Motivation
+
+  const ideas = [];
+
+  // Idea 1: Based on primary interest
+  if (q1?.includes('Technology')) {
+    ideas.push({
+      icon: '💻',
+      name: 'Tech Solutions for Women Entrepreneurs',
+      description: 'Create a SaaS platform or mobile app that addresses specific challenges faced by women in business, such as networking, mentorship matching, or business management tools.',
+      whySuitable: `Your interest in ${q1} combined with your ${q4} personality makes you perfect for building innovative tech solutions. Your skill in ${q9} will be invaluable in developing and marketing this platform.`,
+      requirements: [
+        'Initial Investment: $5,000-$15,000 for development and marketing',
+        'Technical Skills: Basic coding knowledge or ability to work with developers',
+        'Time Commitment: 6-12 months to MVP',
+        'Resources: Cloud hosting, development tools, marketing budget'
+      ],
+      impact: 'High scalability potential with recurring revenue model. Can impact thousands of women entrepreneurs globally. Estimated growth: 200-500% in first 2 years with proper execution.',
+      wellnessTips: analysis.mentalState.includes('Anxious') 
+        ? 'Start small with a minimum viable product. Set realistic milestones and celebrate small wins. Join tech communities for support and avoid isolation.'
+        : 'Maintain your positive energy by setting clear work boundaries. Use your momentum wisely and don\'t burn out in the excitement phase.',
+      nextSteps: [
+        'Conduct market research and identify your specific niche within women entrepreneurship',
+        'Create a detailed business plan and financial projections',
+        'Build a minimum viable product (MVP) or prototype',
+        'Join tech accelerators like Women Who Code or Girls in Tech',
+        'Seek funding through women-focused VC firms or grants like Cartier Women\'s Initiative'
+      ]
+    });
+  } else if (q1?.includes('Fashion')) {
+    ideas.push({
+      icon: '👗',
+      name: 'Sustainable Fashion Brand for Professional Women',
+      description: 'Launch an eco-friendly fashion line focusing on versatile, professional attire for working women, combining style with sustainability.',
+      whySuitable: `Your passion for ${q1} and ${q4} nature positions you perfectly to create a brand that resonates with conscious consumers. Your ${q9} skills will help you build a strong brand identity.`,
+      requirements: [
+        'Initial Investment: $10,000-$30,000 for inventory and branding',
+        'Skills Needed: Fashion design basics, supply chain management, marketing',
+        'Time Commitment: 8-12 months to launch',
+        'Resources: Sustainable fabric suppliers, manufacturing partners, e-commerce platform'
+      ],
+      impact: 'Growing market with 25% annual growth in sustainable fashion. Potential to build a loyal community and expand to multiple product lines. Can create positive environmental impact while generating profit.',
+      wellnessTips: analysis.mentalState.includes('Confident')
+        ? 'Channel your confidence into building authentic brand relationships. Remember to delegate and build a support team as you grow.'
+        : 'Take it one collection at a time. Focus on quality over quantity and build gradually. Connect with other sustainable fashion entrepreneurs for support.',
+      nextSteps: [
+        'Research sustainable fabric suppliers and ethical manufacturers',
+        'Create your first capsule collection (8-12 pieces)',
+        'Build an e-commerce website and social media presence',
+        'Connect with fashion incubators like Fashion for Good',
+        'Apply for grants from organizations supporting sustainable businesses'
+      ]
+    });
+  } else if (q1?.includes('Health')) {
+    ideas.push({
+      icon: '🧘♀️',
+      name: 'Holistic Wellness Coaching for Women Professionals',
+      description: 'Offer personalized wellness coaching combining mental health, nutrition, fitness, and work-life balance strategies specifically designed for busy professional women.',
+      whySuitable: `Your interest in ${q1} and motivation for ${q10} makes you ideal for helping other women thrive. Your ${q4} approach will help you connect deeply with clients.`,
+      requirements: [
+        'Initial Investment: $2,000-$8,000 for certifications and marketing',
+        'Certifications: Health coaching, nutrition, or wellness certification',
+        'Time Commitment: 3-6 months to establish',
+        'Resources: Online platform, scheduling software, marketing materials'
+      ],
+      impact: 'High-margin business with strong recurring revenue potential. Can positively impact hundreds of women\'s lives. Scalable through group programs and digital products.',
+      wellnessTips: analysis.mentalState.includes('Overwhelmed')
+        ? 'Practice what you preach. Start with a small client base and gradually expand. Your own wellness journey will be your best marketing tool.'
+        : 'Use your positive energy to inspire others. Create boundaries to avoid compassion fatigue and maintain your own wellness practices.',
+      nextSteps: [
+        'Obtain relevant wellness coaching certifications',
+        'Define your niche (e.g., corporate women, new mothers, entrepreneurs)',
+        'Create signature programs and pricing packages',
+        'Build online presence through content marketing and social media',
+        'Join professional networks like International Coach Federation'
+      ]
+    });
+  } else if (q1?.includes('Education')) {
+    ideas.push({
+      icon: '📚',
+      name: 'Online Learning Platform for Women in Business',
+      description: 'Develop an online education platform offering courses, workshops, and mentorship programs specifically designed to help women develop business and leadership skills.',
+      whySuitable: `Your passion for ${q1} combined with ${q10} motivation creates a powerful foundation for educational entrepreneurship. Your ${q9} skills will help you create engaging content.`,
+      requirements: [
+        'Initial Investment: $5,000-$20,000 for platform and content creation',
+        'Skills: Content creation, instructional design, digital marketing',
+        'Time Commitment: 6-9 months to launch',
+        'Resources: Learning management system, video equipment, expert instructors'
+      ],
+      impact: 'Scalable business model with potential to reach global audience. Can create lasting impact on women\'s career trajectories. Multiple revenue streams through courses, memberships, and corporate training.',
+      wellnessTips: analysis.mentalState.includes('Positive')
+        ? 'Your optimism will attract students and partners. Balance content creation with self-care to maintain long-term sustainability.'
+        : 'Start with one course and expand gradually. Your teaching will also be your learning journey. Connect with other educators for support.',
+      nextSteps: [
+        'Identify your core course topics and target audience',
+        'Create your first signature course or workshop',
+        'Choose a learning platform (Teachable, Thinkific, or custom)',
+        'Build email list and social media following',
+        'Partner with women\'s business organizations for promotion'
+      ]
+    });
+  } else {
+    ideas.push({
+      icon: '🎨',
+      name: 'Creative Services Agency for Women-Owned Businesses',
+      description: 'Launch a creative agency offering branding, design, and marketing services specifically tailored to women entrepreneurs and women-owned businesses.',
+      whySuitable: `Your interest in ${q1} and ${q4} personality make you perfect for creative entrepreneurship. Your ${q9} skills provide a strong foundation for service delivery.`,
+      requirements: [
+        'Initial Investment: $3,000-$10,000 for tools and marketing',
+        'Skills: Design, branding, marketing, client management',
+        'Time Commitment: 3-6 months to establish',
+        'Resources: Design software, portfolio website, project management tools'
+      ],
+      impact: 'Service-based business with immediate revenue potential. Can help dozens of women-owned businesses succeed. Scalable through team building and productized services.',
+      wellnessTips: analysis.mentalState.includes('Focused')
+        ? 'Your calm focus is perfect for creative work. Set clear project boundaries and maintain your creative energy through regular breaks.'
+        : 'Start with projects that excite you. Build your portfolio gradually and don\'t compare your beginning to others\' middle.',
+      nextSteps: [
+        'Define your service offerings and pricing structure',
+        'Create a portfolio showcasing your best work',
+        'Network in women entrepreneur communities',
+        'Offer initial services at competitive rates to build testimonials',
+        'Join creative business networks and online communities'
+      ]
+    });
+  }
+
+  // Idea 2: Based on skills and motivation
+  if (q9?.includes('Leadership')) {
+    ideas.push({
+      icon: '👥',
+      name: 'Women\'s Leadership Development Consultancy',
+      description: 'Provide leadership training, executive coaching, and organizational development services focused on advancing women in leadership roles.',
+      whySuitable: `Your strength in ${q9} combined with your motivation for ${q10} positions you as a natural leader who can inspire others. Your ${q4} approach will resonate with clients seeking authentic leadership development.`,
+      requirements: [
+        'Initial Investment: $5,000-$15,000 for certifications and marketing',
+        'Certifications: Leadership coaching, organizational development',
+        'Time Commitment: 6-12 months to establish credibility',
+        'Resources: Assessment tools, training materials, CRM system'
+      ],
+      impact: 'High-value service with corporate and individual clients. Can influence organizational culture and women\'s advancement. Potential for speaking engagements and book deals.',
+      wellnessTips: analysis.mentalState.includes('Motivated')
+        ? 'Your motivation is contagious. Use it to inspire your clients while maintaining your own leadership practices and self-care routines.'
+        : 'Lead by example in work-life balance. Your authenticity about challenges will make you more relatable and effective as a coach.',
+      nextSteps: [
+        'Obtain leadership coaching certification (ICF, CCE, or similar)',
+        'Develop signature leadership programs and workshops',
+        'Build corporate partnerships and individual client base',
+        'Create thought leadership content (blog, LinkedIn, speaking)',
+        'Join organizations like Catalyst or Lean In for networking'
+      ]
+    });
+  } else if (q9?.includes('Technical')) {
+    ideas.push({
+      icon: '⚙️',
+      name: 'Women in STEM Mentorship Platform',
+      description: 'Create a platform connecting women in STEM fields with mentors, resources, and opportunities to advance their careers and businesses.',
+      whySuitable: `Your ${q9} skills and passion for ${q10} make you uniquely qualified to bridge the gap in STEM mentorship. Your ${q4} nature will help you build meaningful connections.`,
+      requirements: [
+        'Initial Investment: $8,000-$25,000 for platform development',
+        'Technical Skills: Platform development or partnership with developers',
+        'Time Commitment: 8-12 months to launch',
+        'Resources: Matching algorithm, video conferencing, payment processing'
+      ],
+      impact: 'Addresses critical gap in STEM mentorship for women. Scalable subscription model with potential for corporate partnerships. Can impact thousands of women\'s STEM careers.',
+      wellnessTips: analysis.mentalState.includes('Exploring')
+        ? 'Your exploratory mindset is perfect for building something new. Stay curious and iterate based on user feedback. Connect with other tech founders for support.'
+        : 'Balance technical development with community building. Your platform\'s success depends on both technology and human connection.',
+      nextSteps: [
+        'Research existing mentorship platforms and identify gaps',
+        'Build MVP with core matching and communication features',
+        'Recruit initial mentors from your network',
+        'Partner with STEM organizations and universities',
+        'Apply for tech grants and accelerator programs'
+      ]
+    });
+  } else if (q9?.includes('Communication')) {
+    ideas.push({
+      icon: '📢',
+      name: 'PR & Communications Agency for Women Entrepreneurs',
+      description: 'Offer public relations, media training, and communications strategy services specifically for women-owned businesses and female founders.',
+      whySuitable: `Your expertise in ${q9} combined with your ${q4} personality makes you perfect for amplifying women\'s voices. Your motivation for ${q10} will drive meaningful client relationships.`,
+      requirements: [
+        'Initial Investment: $3,000-$12,000 for tools and marketing',
+        'Skills: PR, media relations, content strategy, crisis management',
+        'Time Commitment: 4-8 months to establish',
+        'Resources: Media database, press release distribution, monitoring tools'
+      ],
+      impact: 'Help women entrepreneurs gain visibility and credibility. High-margin service business with retainer model. Can significantly impact clients\' business growth.',
+      wellnessTips: analysis.mentalState.includes('Positive')
+        ? 'Your positive communication style is your superpower. Maintain boundaries with clients and practice saying no to protect your energy.'
+        : 'Start with clients whose missions align with your values. Your authentic communication will be more effective than trying to represent everyone.',
+      nextSteps: [
+        'Define your PR service packages and pricing',
+        'Build media relationships in your target industries',
+        'Create case studies and success stories',
+        'Network in women entrepreneur communities',
+        'Join PR professional organizations like PRSA'
+      ]
+    });
+  }
+
+  // Idea 3: Based on financial situation and risk tolerance
+  if (q5?.includes('Secure') || q5?.includes('Stable')) {
+    ideas.push({
+      icon: '💰',
+      name: 'Angel Investment Network for Women Founders',
+      description: 'Create an angel investment group or platform that connects women investors with women-led startups, addressing the funding gap in female entrepreneurship.',
+      whySuitable: `Your ${q5} financial position and ${q4} approach make you well-suited for investment activities. Your motivation for ${q10} aligns perfectly with supporting other women entrepreneurs.`,
+      requirements: [
+        'Initial Investment: $50,000+ for initial investments and operations',
+        'Knowledge: Investment analysis, due diligence, portfolio management',
+        'Time Commitment: 12+ months to establish network',
+        'Resources: Legal structure, deal flow pipeline, investment committee'
+      ],
+      impact: 'Directly addresses funding gap for women entrepreneurs. Potential for significant financial returns while creating social impact. Can influence entire startup ecosystem.',
+      wellnessTips: analysis.mentalState.includes('Confident')
+        ? 'Your confidence will attract quality deal flow. Balance financial analysis with intuition and maintain diverse portfolio for risk management.'
+        : 'Start with smaller investments to build experience. Connect with established angel groups for mentorship and co-investment opportunities.',
+      nextSteps: [
+        'Join existing angel networks to learn the process',
+        'Complete angel investing education programs',
+        'Build network of potential co-investors',
+        'Establish investment criteria and thesis',
+        'Partner with organizations like Golden Seeds or Astia Angels'
+      ]
+    });
+  } else {
+    ideas.push({
+      icon: '🏪',
+      name: 'E-commerce Store with Dropshipping Model',
+      description: 'Launch an online store featuring products that empower women, using dropshipping to minimize upfront inventory costs while building a meaningful brand.',
+      whySuitable: `Given your ${q5} situation, dropshipping offers a low-risk entry into entrepreneurship. Your ${q9} skills and ${q4} personality will help you build a compelling brand story.`,
+      requirements: [
+        'Initial Investment: $500-$3,000 for website and initial marketing',
+        'Skills: E-commerce, digital marketing, customer service',
+        'Time Commitment: 3-6 months to establish',
+        'Resources: Shopify/WooCommerce, supplier relationships, social media'
+      ],
+      impact: 'Low-risk business model with potential for steady income. Can scale gradually based on success. Opportunity to support women-owned supplier businesses.',
+      wellnessTips: analysis.mentalState.includes('Anxious')
+        ? 'The low financial risk of dropshipping can ease anxiety. Start small, test products, and scale what works. Celebrate small wins along the way.'
+        : 'Use your positive energy to create engaging content. Focus on building community around your brand, not just selling products.',
+      nextSteps: [
+        'Research profitable niches aligned with women empowerment',
+        'Find reliable dropshipping suppliers (AliExpress, Spocket, Modalyst)',
+        'Set up e-commerce store with professional branding',
+        'Develop social media marketing strategy',
+        'Start with small ad budget to test products and messaging'
+      ]
+    });
+  }
+
+  // Ensure we have at least 3 ideas, add more if needed
+  if (ideas.length < 3) {
+    ideas.push({
+      icon: '🌟',
+      name: 'Women\'s Empowerment Community Platform',
+      description: 'Build an online community platform where women can connect, share resources, find mentors, and support each other\'s entrepreneurial journeys.',
+      whySuitable: `Your ${q4} personality and motivation for ${q10} make you perfect for community building. Your ${q9} skills will help you create engaging experiences for members.`,
+      requirements: [
+        'Initial Investment: $2,000-$10,000 for platform and marketing',
+        'Skills: Community management, content creation, event planning',
+        'Time Commitment: 6-9 months to build engaged community',
+        'Resources: Community platform (Circle, Mighty Networks), email marketing'
+      ],
+      impact: 'Create lasting impact by connecting women entrepreneurs. Multiple revenue streams through memberships, events, and partnerships. Scalable to thousands of members.',
+      wellnessTips: 'Building community requires consistent presence but also boundaries. Schedule community time and personal time separately. Your well-being sets the tone for the community.',
+      nextSteps: [
+        'Define your community\'s mission and target members',
+        'Choose community platform and set up structure',
+        'Create valuable content and resources for members',
+        'Host regular virtual events and networking sessions',
+        'Partner with women\'s organizations for cross-promotion'
+      ]
+    });
+  }
+
+  return ideas.slice(0, 5); // Return maximum 5 ideas
+};
+
+export default BusinessIdeas;
+----------------------------------------------------------------------------------------------------
+import React from 'react';
+import { motion } from 'framer-motion';
+
+const CallToAction = () => {
+  return (
+    <motion.p
+      className='text-md text-white max-w-lg mx-auto'
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5, delay: 0.8 }}
+    >
+      Let's turn your ideas into reality.
+    </motion.p>
+  );
+};
+
+export default CallToAction;
+---------------------------------------------------------------------------------------------------------------
+import React from 'react';
+import { motion } from 'framer-motion';
+import { FaStar, FaRocket, FaLightbulb, FaHeart } from 'react-icons/fa'; // FaSparkles replaced with FaStar
+import ImageCarousel from '@/components/ImageCarousel';
+import { Button } from '@/components/ui/button';
+
+const Hero = ({ onStartQuiz }) => {
+  return (
+    <section className="min-h-screen flex flex-col items-center justify-center px-4 py-16 relative overflow-hidden">
+      {/* Animated background elements */}
+      <motion.div
+        className="absolute top-20 left-10 text-yellow-300 opacity-20"
+        animate={{ rotate: 360, scale: [1, 1.2, 1] }}
+        transition={{ duration: 8, repeat: Infinity }}
+      >
+        <FaStar size={60} />
+      </motion.div>
+      <motion.div
+        className="absolute bottom-20 right-10 text-pink-300 opacity-20"
+        animate={{ rotate: -360, scale: [1, 1.3, 1] }}
+        transition={{ duration: 10, repeat: Infinity }}
+      >
+        <FaStar size={50} /> {/* FaSparkles replaced with FaStar */}
+      </motion.div>
+      <motion.div
+        className="absolute top-1/2 right-20 text-purple-300 opacity-20"
+        animate={{ y: [-20, 20, -20] }}
+        transition={{ duration: 6, repeat: Infinity }}
+      >
+        <FaRocket size={55} />
+      </motion.div>
+      <motion.div
+        className="absolute bottom-40 left-20 text-orange-300 opacity-20"
+        animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
+        transition={{ duration: 7, repeat: Infinity }}
+      >
+        <FaLightbulb size={50} />
+      </motion.div>
+
+      <div className="max-w-6xl mx-auto text-center space-y-12 relative z-10">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="space-y-6"
+        >
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <FaHeart className="text-pink-400 text-4xl" />
+            <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">
+              EmpowerHer
+            </h1>
+            <FaStar className="text-yellow-400 text-4xl" /> {/* FaSparkles replaced with FaStar */}
+          </div>
+          
+          <p className="text-2xl md:text-3xl text-white font-semibold">
+            Unleash Your Entrepreneurial Spirit
+          </p>
+          
+          <p className="text-lg md:text-xl text-purple-100 max-w-3xl mx-auto leading-relaxed">
+            Welcome to a transformative journey of <span className="font-bold text-yellow-300">women empowerment</span>, 
+            where innovation meets opportunity. Whether you're passionate about <span className="font-bold text-pink-300">entrepreneurship</span>, 
+            breaking barriers in <span className="font-bold text-orange-300">STEM fields</span>, or building the next big 
+            <span className="font-bold text-purple-300"> business venture</span>, we're here to guide you every step of the way.
+          </p>
+
+          <div className="flex items-center justify-center gap-4 text-yellow-300 text-sm md:text-base">
+            <FaLightbulb className="text-2xl" />
+            <p className="italic">"The future belongs to those who believe in the beauty of their dreams"</p>
+            <FaLightbulb className="text-2xl" />
+          </div>
+        </motion.div>
+
+        {/* Image Carousel */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+        >
+          <ImageCarousel />
+        </motion.div>
+
+        {/* CTA Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.6 }}
+          className="space-y-6"
+        >
+          <p className="text-xl md:text-2xl text-white font-semibold">
+            Discover your unique path to success with our personalized quiz
+          </p>
+          
+          <Button
+            onClick={onStartQuiz}
+            className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:from-pink-600 hover:via-purple-600 hover:to-orange-600 text-white font-bold text-lg px-12 py-6 rounded-full shadow-2xl transform transition-all duration-300 hover:scale-110 hover:shadow-pink-500/50"
+          >
+            <FaRocket className="mr-3 text-2xl" />
+            Let's Start the Quiz
+            <FaStar className="ml-3 text-2xl" /> {/* FaSparkles replaced with FaStar */}
+          </Button>
+
+          <div className="flex items-center justify-center gap-8 mt-8 text-purple-200">
+            <div className="flex items-center gap-2">
+              <FaStar className="text-yellow-400" />
+              <span>16 Questions</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <FaLightbulb className="text-orange-400" />
+              <span>Personalized Results</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <FaHeart className="text-pink-400" />
+              <span>Business Ideas</span>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+export default Hero;
+---------------------------------------------------------------------------------------------------
+import React from 'react';
+
+const HeroImage = () => {
+  return (
+    <div className='flex justify-center items-center'>
+      <img 
+        src='https://imagedelivery.net/LqiWLm-3MGbYHtFuUbcBtA/119580eb-abd9-4191-b93a-f01938786700/public' 
+        alt='Hostinger Horizons' 
+      />
+    </div>
+  );
+};
+
+export default HeroImage;
+--------------------------------------------------------------------------------------------------------------------
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const images = [
+  {
+    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&h=500&fit=crop',
+    alt: 'Professional woman entrepreneur working on laptop',
+    caption: 'Women in Business'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&h=500&fit=crop',
+    alt: 'Female scientist in laboratory conducting research',
+    caption: 'Women in STEM'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&h=500&fit=crop',
+    alt: 'Team of diverse women collaborating on startup project',
+    caption: 'Innovation & Collaboration'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800&h=500&fit=crop',
+    alt: 'Woman presenting business ideas to team',
+    caption: 'Leadership & Vision'
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&h=500&fit=crop',
+    alt: 'Female entrepreneur celebrating success',
+    caption: 'Empowerment & Success'
+  }
+];
+
+const ImageCarousel = () => {
+  const [currentIndex, setCurrentIndex] = React.useState(0);
+
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % images.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="relative w-full max-w-4xl mx-auto h-[400px] md:h-[500px] rounded-3xl overflow-hidden shadow-2xl">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={currentIndex}
+          initial={{ opacity: 0, x: 100 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -100 }}
+          transition={{ duration: 0.7 }}
+          className="absolute inset-0"
+        >
+          <img
+            src={images[currentIndex].url}
+            alt={images[currentIndex].alt}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          <div className="absolute bottom-8 left-8 right-8">
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="text-white text-2xl md:text-3xl font-bold"
+            >
+              {images[currentIndex].caption}
+            </motion.p>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Indicators */}
+      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
+        {images.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentIndex(index)}
+            className={`w-3 h-3 rounded-full transition-all duration-300 ${
+              index === currentIndex
+                ? 'bg-white w-8'
+                : 'bg-white/50 hover:bg-white/75'
+            }`}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default ImageCarousel;
+-------------------------------------------------------------------------------------------------------------
+import React from 'react';
+import { motion } from 'framer-motion';
+import { FaArrowRight, FaArrowLeft, FaCheckCircle } from 'react-icons/fa';
+import QuizCard from '@/components/QuizCard';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/use-toast';
+
+const questions = [
+  {
+    id: 1,
+    question: "What area interests you the most for entrepreneurship?",
+    type: "multiple",
+    options: [
+      "Technology & Innovation",
+      "Fashion & Beauty",
+      "Health & Wellness",
+      "Education & Training",
+      "Creative Arts & Design"
+    ]
+  },
+  {
+    id: 2,
+    question: "How would you describe your current mental state?",
+    type: "multiple",
+    options: [
+      "Very Confident & Motivated",
+      "Mostly Positive",
+      "Neutral & Exploring",
+      "Somewhat Anxious",
+      "Struggling & Need Support"
+    ]
+  },
+  {
+    id: 3,
+    question: "What's your mood tracker status today?",
+    type: "multiple",
+    options: [
+      "Energized & Ready",
+      "Happy & Optimistic",
+      "Calm & Focused",
+      "Tired & Overwhelmed",
+      "Stressed & Anxious"
+    ]
+  },
+  {
+    id: 4,
+    question: "Which personality trait best describes you?",
+    type: "multiple",
+    options: [
+      "Visionary & Innovative",
+      "Analytical & Detail-Oriented",
+      "Empathetic & People-Focused",
+      "Organized & Structured",
+      "Adventurous & Risk-Taking"
+    ]
+  },
+  {
+    id: 5,
+    question: "What's your current financial stability?",
+    type: "multiple",
+    options: [
+      "Financially Secure with Savings",
+      "Stable Income",
+      "Living Paycheck to Paycheck",
+      "Limited Resources",
+      "Seeking Financial Independence"
+    ]
+  },
+  {
+    id: 6,
+    question: "How do you view entrepreneurship?",
+    type: "multiple",
+    options: [
+      "Dream & Ultimate Goal",
+      "Viable Career Path",
+      "Interesting Option",
+      "Uncertain About It",
+      "Not Interested Currently"
+    ]
+  },
+  {
+    id: 7,
+    question: "What type of business appeals to you most?",
+    type: "multiple",
+    options: [
+      "Large-Scale Enterprise",
+      "Medium-Scale Business",
+      "Small Business/Shop",
+      "Startup/Tech Venture",
+      "Freelance/Solo Business"
+    ]
+  },
+  {
+    id: 8,
+    question: "What's your age range?",
+    type: "multiple",
+    options: [
+      "18-25 years",
+      "26-35 years",
+      "36-45 years",
+      "46-55 years",
+      "55+ years"
+    ]
+  },
+  {
+    id: 9,
+    question: "Which skill do you feel most confident about?",
+    type: "multiple",
+    options: [
+      "Leadership & Management",
+      "Creative Problem-Solving",
+      "Communication & Networking",
+      "Technical Skills",
+      "Financial & Business Acumen"
+    ]
+  },
+  {
+    id: 10,
+    question: "What motivates you the most?",
+    type: "multiple",
+    options: [
+      "Making a Social Impact",
+      "Financial Independence",
+      "Personal Growth",
+      "Helping Others",
+      "Creative Expression"
+    ]
+  },
+  {
+    id: 11,
+    question: "How do you handle challenges and setbacks?",
+    type: "multiple",
+    options: [
+      "Face them head-on",
+      "Seek support & collaborate",
+      "Take time to reflect",
+      "Feel discouraged",
+      "Avoid & Move on"
+    ]
+  },
+  {
+    id: 12,
+    question: "What's your preferred work environment?",
+    type: "multiple",
+    options: [
+      "Fast-Paced & Dynamic",
+      "Collaborative & Team-Based",
+      "Independent & Flexible",
+      "Structured & Organized",
+      "Creative & Experimental"
+    ]
+  },
+  {
+    id: 13,
+    question: "How important is work-life balance to you?",
+    type: "multiple",
+    options: [
+      "Extremely Important",
+      "Very Important",
+      "Moderately Important",
+      "Somewhat Important",
+      "Not a Priority"
+    ]
+  },
+  {
+    id: 14,
+    question: "What's your risk tolerance for business ventures?",
+    type: "multiple",
+    options: [
+      "High Risk",
+      "Moderate-High Risk",
+      "Balanced Risk",
+      "Low Risk",
+      "Very Conservative"
+    ]
+  },
+  {
+    id: 15,
+    question: "Which resource would help you most to start a business?",
+    type: "multiple",
+    options: [
+      "Mentorship & Guidance",
+      "Funding & Capital",
+      "Skills Training",
+      "Network & Connections",
+      "Market Research & Data"
+    ]
+  },
+  {
+    id: 16,
+    question: "What is your highest educational qualification?",
+    type: "text",
+    placeholder: "e.g., High School, Bachelor's Degree, Master's Degree, PhD, Professional Certification, etc."
+  }
+];
+
+const Quiz = ({ onComplete }) => {
+  const [currentQuestion, setCurrentQuestion] = React.useState(0);
+  const [answers, setAnswers] = React.useState({});
+  const { toast } = useToast();
+
+  const progress = ((currentQuestion + 1) / questions.length) * 100;
+
+  const handleAnswer = (questionId, answer) => {
+    setAnswers(prev => ({ ...prev, [questionId]: answer }));
+  };
+
+  const handleNext = () => {
+    if (!answers[questions[currentQuestion].id]) {
+      toast({
+        title: "Please select an answer",
+        description: "You need to answer the current question before proceeding.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(prev => prev + 1);
+    } else {
+      onComplete(answers);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentQuestion > 0) {
+      setCurrentQuestion(prev => prev - 1);
+    }
+  };
+
+  return (
+    <section className="min-h-screen py-16 px-4">
+      <div className="max-w-4xl mx-auto">
+        {/* Progress Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-white font-semibold">
+              Question {currentQuestion + 1} of {questions.length}
+            </span>
+            <span className="text-purple-200">
+              {Math.round(progress)}% Complete
+            </span>
+          </div>
+          <div className="w-full h-3 bg-purple-900/50 rounded-full overflow-hidden">
+            <motion.div
+              className="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500"
+              initial={{ width: 0 }}
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 0.5 }}
+            />
+          </div>
+        </motion.div>
+
+        {/* Quiz Card */}
+        <QuizCard
+          question={questions[currentQuestion]}
+          answer={answers[questions[currentQuestion].id]}
+          onAnswer={handleAnswer}
+        />
+
+        {/* Navigation Buttons */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="flex items-center justify-between mt-8"
+        >
+          <Button
+            onClick={handlePrevious}
+            disabled={currentQuestion === 0}
+            variant="outline"
+            className="bg-white/10 border-white/20 text-white hover:bg-white/20 disabled:opacity-30"
+          >
+            <FaArrowLeft className="mr-2" />
+            Previous
+          </Button>
+
+          <Button
+            onClick={handleNext}
+            className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:from-pink-600 hover:via-purple-600 hover:to-orange-600 text-white font-semibold px-8"
+          >
+            {currentQuestion === questions.length - 1 ? (
+              <>
+                Complete Quiz
+                <FaCheckCircle className="ml-2" />
+              </>
+            ) : (
+              <>
+                Next
+                <FaArrowRight className="ml-2" />
+              </>
+            )}
+          </Button>
+        </motion.div>
+
+        {/* Motivational Quote */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="text-center mt-12 text-purple-200 italic"
+        >
+          "Every great dream begins with a dreamer. You have the strength, patience, and passion to reach for the stars."
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+export default Quiz;
+------------------------------------------------------------------------------------------------------------------------
+import React from 'react';
+import { motion } from 'framer-motion';
+import { FaCheckCircle } from 'react-icons/fa';
+
+const QuizCard = ({ question, answer, onAnswer }) => {
+  const handleOptionClick = (option) => {
+    onAnswer(question.id, option);
+  };
+
+  const handleTextChange = (e) => {
+    onAnswer(question.id, e.target.value);
+  };
+
+  return (
+    <motion.div
+      key={question.id}
+      initial={{ opacity: 0, scale: 0.9, rotateY: -10 }}
+      animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+      exit={{ opacity: 0, scale: 0.9, rotateY: 10 }}
+      transition={{ duration: 0.5 }}
+      className="bg-gradient-to-br from-purple-800/40 to-pink-800/40 backdrop-blur-lg rounded-3xl p-8 md:p-12 shadow-2xl border border-white/10"
+    >
+      <h2 className="text-2xl md:text-3xl font-bold text-white mb-8">
+        {question.question}
+      </h2>
+
+      {question.type === "multiple" ? (
+        <div className="space-y-4">
+          {question.options.map((option, index) => (
+            <motion.button
+              key={index}
+              onClick={() => handleOptionClick(option)}
+              whileHover={{ scale: 1.02, x: 5 }}
+              whileTap={{ scale: 0.98 }}
+              className={`w-full text-left p-5 rounded-2xl transition-all duration-300 ${
+                answer === option
+                  ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-lg shadow-pink-500/50'
+                  : 'bg-white/10 text-white hover:bg-white/20 border border-white/20'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-lg font-medium">{option}</span>
+                {answer === option && (
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 500 }}
+                  >
+                    <FaCheckCircle className="text-2xl" />
+                  </motion.div>
+                )}
+              </div>
+            </motion.button>
+          ))}
+        </div>
+      ) : (
+        <div>
+          <input
+            type="text"
+            value={answer || ''}
+            onChange={handleTextChange}
+            placeholder={question.placeholder}
+            className="w-full p-5 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-purple-300 text-lg focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent transition-all duration-300"
+          />
+        </div>
+      )}
+    </motion.div>
+  );
+};
+
+export default QuizCard;
+-------------------------------------------------------------------------------------------------------------------------------
+import React from 'react';
+import { motion } from 'framer-motion';
+import { FaStar, FaRocket, FaLightbulb, FaHeart, FaBrain, FaChartLine, FaDollarSign, FaUsers, FaGraduationCap } from 'react-icons/fa'; // FaSparkles replaced with FaStar
+import { Button } from '@/components/ui/button';
+import BusinessIdeas from '@/components/BusinessIdeas';
+
+const Results = ({ data, onRestart }) => {
+  const analysis = analyzeResponses(data);
+
+  return (
+    <section className="min-h-screen py-16 px-4">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: -30 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-12"
+        >
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <FaStar className="text-yellow-400 text-4xl" /> {/* FaSparkles replaced with FaStar */}
+            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">
+              Your Personalized Results
+            </h1>
+            <FaStar className="text-yellow-400 text-4xl" /> {/* FaSparkles replaced with FaStar */}
+          </div>
+          <p className="text-xl text-purple-200 mt-4">
+            Based on your responses, here's your unique entrepreneurial profile
+          </p>
+        </motion.div>
+
+        {/* Analysis Cards */}
+        <div className="grid md:grid-cols-2 gap-6 mb-12">
+          {/* Area of Interest */}
+          <AnalysisCard
+            icon={<FaLightbulb />}
+            title="Area of Interest"
+            content={analysis.areaOfInterest}
+            gradient="from-orange-500 to-yellow-500"
+          />
+
+          {/* Mental State & Mood */}
+          <AnalysisCard
+            icon={<FaHeart />}
+            title="Mental State & Wellness"
+            content={analysis.mentalState}
+            gradient="from-pink-500 to-rose-500"
+          />
+
+          {/* Personality Profile */}
+          <AnalysisCard
+            icon={<FaBrain />}
+            title="Personality Profile"
+            content={analysis.personality}
+            gradient="from-purple-500 to-indigo-500"
+          />
+
+          {/* Financial Readiness */}
+          <AnalysisCard
+            icon={<FaDollarSign />}
+            title="Financial Readiness"
+            content={analysis.financial}
+            gradient="from-green-500 to-emerald-500"
+          />
+
+          {/* Business Type */}
+          <AnalysisCard
+            icon={<FaChartLine />}
+            title="Recommended Business Type"
+            content={analysis.businessType}
+            gradient="from-blue-500 to-cyan-500"
+          />
+
+          {/* Educational Background */}
+          <AnalysisCard
+            icon={<FaGraduationCap />}
+            title="Educational Background"
+            content={analysis.education}
+            gradient="from-teal-500 to-green-500"
+          />
+        </div>
+
+        {/* Business Ideas */}
+        <BusinessIdeas analysis={analysis} />
+
+        {/* Restart Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="text-center mt-12"
+        >
+          <Button
+            onClick={onRestart}
+            className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:from-pink-600 hover:via-purple-600 hover:to-orange-600 text-white font-bold text-lg px-12 py-6 rounded-full shadow-2xl transform transition-all duration-300 hover:scale-110"
+          >
+            <FaRocket className="mr-3" />
+            Take Quiz Again
+          </Button>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+const AnalysisCard = ({ icon, title, content, gradient }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ scale: 1.02, y: -5 }}
+      className="bg-gradient-to-br from-purple-800/40 to-pink-800/40 backdrop-blur-lg rounded-3xl p-6 shadow-xl border border-white/10"
+    >
+      <div className="flex items-start gap-4">
+        <div className={`text-4xl bg-gradient-to-r ${gradient} bg-clip-text text-transparent`}>
+          {icon}
+        </div>
+        <div className="flex-1">
+          <h3 className="text-xl font-bold text-white mb-3">{title}</h3>
+          <p className="text-purple-100 leading-relaxed">{content}</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const analyzeResponses = (data) => {
+  const q1 = data[1]; // Area of interest
+  const q2 = data[2]; // Mental state
+  const q3 = data[3]; // Mood
+  const q4 = data[4]; // Personality
+  const q5 = data[5]; // Financial stability
+  const q7 = data[7]; // Business type
+  const q8 = data[8]; // Age
+  const q9 = data[9]; // Skills
+  const q10 = data[10]; // Motivation
+  const q11 = data[11]; // Challenges
+  const q12 = data[12]; // Work environment
+  const q13 = data[13]; // Work-life balance
+  const q14 = data[14]; // Risk tolerance
+  const q16 = data[16]; // Education
+
+  return {
+    areaOfInterest: `Your primary interest in ${q1} combined with your motivation for ${q10} suggests you're drawn to ventures that blend innovation with purpose. Your ${q4} personality makes you well-suited for ${q12} environments where you can thrive.`,
+    
+    mentalState: `Currently feeling ${q2} and ${q3}, it's important to maintain balance. ${getMentalStateAdvice(q2, q3, q13)} Remember, entrepreneurship is a marathon, not a sprint. Consider incorporating mindfulness practices and setting clear boundaries to maintain your well-being.`,
+    
+    personality: `As someone who is ${q4}, you excel at ${q9}. Your approach to challenges—${q11}—shows resilience and adaptability. These traits are invaluable in entrepreneurship, especially when combined with your preference for ${q12} settings.`,
+    
+    financial: `With ${q5} financial status and ${q14} risk tolerance, ${getFinancialAdvice(q5, q14)} Consider starting with low-investment ventures or seeking funding through grants, angel investors, or crowdfunding platforms specifically supporting women entrepreneurs.`,
+    
+    businessType: `Based on your age range (${q8}), risk tolerance (${q14}), and preference for ${q7}, ${getBusinessTypeAdvice(q7, q8, q14)} This aligns well with your skills in ${q9} and your work style preferences.`,
+    
+    education: `Your educational background (${q16 || 'Not specified'}) provides a strong foundation. ${getEducationAdvice(q16)} Consider leveraging online courses, workshops, and mentorship programs to continuously expand your entrepreneurial knowledge.`,
+    
+    rawData: data
+  };
+};
+
+const getMentalStateAdvice = (mental, mood, balance) => {
+  if (mental.includes('Confident') || mood.includes('Energized')) {
+    return `Your positive energy is a tremendous asset! Channel this momentum into action while maintaining ${balance} work-life balance.`;
+  } else if (mental.includes('Anxious') || mood.includes('Stressed')) {
+    return `It's completely normal to feel this way. Focus on small, achievable goals and don't hesitate to seek support from mentors or peer groups. Your ${balance} approach to work-life balance will be crucial.`;
+  }
+  return `Your balanced mindset is perfect for entrepreneurship. Stay grounded and maintain your ${balance} approach to work-life balance.`;
+};
+
+const getFinancialAdvice = (financial, risk) => {
+  if (financial.includes('Secure') && risk.includes('High')) {
+    return 'you\'re in an excellent position to pursue ambitious ventures with higher potential returns.';
+  } else if (financial.includes('Limited') || financial.includes('Paycheck')) {
+    return 'focus on bootstrapping and low-cost business models that can generate revenue quickly.';
+  }
+  return 'you have a solid foundation to start building your business strategically.';
+};
+
+const getBusinessTypeAdvice = (type, age, risk) => {
+  if (type.includes('Startup') || type.includes('Tech')) {
+    return 'a tech-focused startup or innovative venture would be ideal. This allows for scalability and aligns with modern market trends.';
+  } else if (type.includes('Freelance') || type.includes('Solo')) {
+    return 'starting as a freelancer or solo entrepreneur offers flexibility and lower initial investment, perfect for testing your ideas.';
+  } else if (type.includes('Small Business')) {
+    return 'a small business or shop provides stability and community connection, ideal for building a loyal customer base.';
+  }
+  return 'a medium-scale business offers the perfect balance between growth potential and manageable risk.';
+};
+
+const getEducationAdvice = (education) => {
+  if (!education) {
+    return 'Regardless of formal education, your life experience and passion are valuable assets.';
+  }
+  if (education.toLowerCase().includes('master') || education.toLowerCase().includes('phd')) {
+    return 'Your advanced education gives you a competitive edge in analytical thinking and strategic planning.';
+  } else if (education.toLowerCase().includes('bachelor')) {
+    return 'Your degree provides a solid foundation for business development and professional networking.';
+  }
+  return 'Your educational journey has equipped you with unique perspectives and skills.';
+};
+
+export default Results;
+--------------------------------------------------------------------------------------------------------------------------
+import React from 'react';
+import { motion } from 'framer-motion';
+
+const WelcomeMessage = () => {
+  return (
+    <motion.p
+      className='text-xl md:text-2xl text-white max-w-2xl mx-auto'
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5, delay: 0.5 }}
+    >
+      Hello there! I'm <span className='font-semibold text-purple-300'>Horizons</span>, your AI coding companion.
+      I'm here to help you build amazing web application!
+    </motion.p>
+  );
+};
+
+export default WelcomeMessage;
+--------------------------------------------------------------------------------------------------------------------
+import { cn } from '@/lib/utils';
+import { Slot } from '@radix-ui/react-slot';
+import { cva } from 'class-variance-authority';
+import React from 'react';
+
+const buttonVariants = cva(
+	'inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+	{
+		variants: {
+			variant: {
+				default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+				destructive:
+          'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+				outline:
+          'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
+				secondary:
+          'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+				ghost: 'hover:bg-accent hover:text-accent-foreground',
+				link: 'text-primary underline-offset-4 hover:underline',
+			},
+			size: {
+				default: 'h-10 px-4 py-2',
+				sm: 'h-9 rounded-md px-3',
+				lg: 'h-11 rounded-md px-8',
+				icon: 'h-10 w-10',
+			},
+		},
+		defaultVariants: {
+			variant: 'default',
+			size: 'default',
+		},
+	},
+);
+
+const Button = React.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
+	const Comp = asChild ? Slot : 'button';
+	return (
+		<Comp
+			className={cn(buttonVariants({ variant, size, className }))}
+			ref={ref}
+			{...props}
+		/>
+	);
+});
+Button.displayName = 'Button';
+
+export { Button, buttonVariants };
+------------------------------------------------------------------------------------------------------------------
+import { cn } from '@/lib/utils';
+import * as ToastPrimitives from '@radix-ui/react-toast';
+import { cva } from 'class-variance-authority';
+import { X } from 'lucide-react';
+import React from 'react';
+
+const ToastProvider = ToastPrimitives.Provider;
+
+const ToastViewport = React.forwardRef(({ className, ...props }, ref) => (
+	<ToastPrimitives.Viewport
+		ref={ref}
+		className={cn(
+			'fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]',
+			className,
+		)}
+		{...props}
+	/>
+));
+ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
+
+const toastVariants = cva(
+	'data-[swipe=move]:transition-none group relative pointer-events-auto flex w-full items-center justify-between space-x-4 overflow-hidden rounded-md border p-6 pr-8 shadow-lg transition-all data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full data-[state=closed]:slide-out-to-right-full',
+	{
+		variants: {
+			variant: {
+				default: 'bg-background border',
+				destructive:
+          'group destructive border-destructive bg-destructive text-destructive-foreground',
+			},
+		},
+		defaultVariants: {
+			variant: 'default',
+		},
+	},
+);
+
+const Toast = React.forwardRef(({ className, variant, ...props }, ref) => {
+	return (
+		<ToastPrimitives.Root
+			ref={ref}
+			className={cn(toastVariants({ variant }), className)}
+			{...props}
+		/>
+	);
+});
+Toast.displayName = ToastPrimitives.Root.displayName;
+
+const ToastAction = React.forwardRef(({ className, ...props }, ref) => (
+	<ToastPrimitives.Action
+		ref={ref}
+		className={cn(
+			'inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium ring-offset-background transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-destructive/30 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive',
+			className,
+		)}
+		{...props}
+	/>
+));
+ToastAction.displayName = ToastPrimitives.Action.displayName;
+
+const ToastClose = React.forwardRef(({ className, ...props }, ref) => (
+	<ToastPrimitives.Close
+		ref={ref}
+		className={cn(
+			'absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100 group-[.destructive]:text-red-300 group-[.destructive]:hover:text-red-50 group-[.destructive]:focus:ring-red-400 group-[.destructive]:focus:ring-offset-red-600',
+			className,
+		)}
+		toast-close=""
+		{...props}
+	>
+		<X className="h-4 w-4" />
+	</ToastPrimitives.Close>
+));
+ToastClose.displayName = ToastPrimitives.Close.displayName;
+
+const ToastTitle = React.forwardRef(({ className, ...props }, ref) => (
+	<ToastPrimitives.Title
+		ref={ref}
+		className={cn('text-sm font-semibold', className)}
+		{...props}
+	/>
+));
+ToastTitle.displayName = ToastPrimitives.Title.displayName;
+
+const ToastDescription = React.forwardRef(({ className, ...props }, ref) => (
+	<ToastPrimitives.Description
+		ref={ref}
+		className={cn('text-sm opacity-90', className)}
+		{...props}
+	/>
+));
+ToastDescription.displayName = ToastPrimitives.Description.displayName;
+
+export {
+	Toast,
+	ToastAction,
+	ToastClose,
+	ToastDescription,
+	ToastProvider,
+	ToastTitle,
+	ToastViewport,
+};
+--------------------------------------------------------------------------------------------------------------
+import {
+	Toast,
+	ToastClose,
+	ToastDescription,
+	ToastProvider,
+	ToastTitle,
+	ToastViewport,
+} from '@/components/ui/toast';
+import { useToast } from '@/components/ui/use-toast';
+import React from 'react';
+
+export function Toaster() {
+	const { toasts } = useToast();
+
+	return (
+		<ToastProvider>
+			{toasts.map(({ id, title, description, action, ...props }) => {
+				return (
+					<Toast key={id} {...props}>
+						<div className="grid gap-1">
+							{title && <ToastTitle>{title}</ToastTitle>}
+							{description && (
+								<ToastDescription>{description}</ToastDescription>
+							)}
+						</div>
+						{action}
+						<ToastClose />
+					</Toast>
+				);
+			})}
+			<ToastViewport />
+		</ToastProvider>
+	);
+}
+--------------------------------------------------------------------------------------------------------------------------
+import { useState, useEffect } from "react"
+
+const TOAST_LIMIT = 1
+
+let count = 0
+function generateId() {
+  count = (count + 1) % Number.MAX_VALUE
+  return count.toString()
+}
+
+const toastStore = {
+  state: {
+    toasts: [],
+  },
+  listeners: [],
+  
+  getState: () => toastStore.state,
+  
+  setState: (nextState) => {
+    if (typeof nextState === 'function') {
+      toastStore.state = nextState(toastStore.state)
+    } else {
+      toastStore.state = { ...toastStore.state, ...nextState }
+    }
+    
+    toastStore.listeners.forEach(listener => listener(toastStore.state))
+  },
+  
+  subscribe: (listener) => {
+    toastStore.listeners.push(listener)
+    return () => {
+      toastStore.listeners = toastStore.listeners.filter(l => l !== listener)
+    }
+  }
+}
+
+export const toast = ({ ...props }) => {
+  const id = generateId()
+
+  const update = (props) =>
+    toastStore.setState((state) => ({
+      ...state,
+      toasts: state.toasts.map((t) =>
+        t.id === id ? { ...t, ...props } : t
+      ),
+    }))
+
+  const dismiss = () => toastStore.setState((state) => ({
+    ...state,
+    toasts: state.toasts.filter((t) => t.id !== id),
+  }))
+
+  toastStore.setState((state) => ({
+    ...state,
+    toasts: [
+      { ...props, id, dismiss },
+      ...state.toasts,
+    ].slice(0, TOAST_LIMIT),
+  }))
+
+  return {
+    id,
+    dismiss,
+    update,
+  }
+}
+
+export function useToast() {
+  const [state, setState] = useState(toastStore.getState())
+  
+  useEffect(() => {
+    const unsubscribe = toastStore.subscribe((state) => {
+      setState(state)
+    })
+    
+    return unsubscribe
+  }, [])
+  
+  useEffect(() => {
+    const timeouts = []
+
+    state.toasts.forEach((toast) => {
+      if (toast.duration === Infinity) {
+        return
+      }
+
+      const timeout = setTimeout(() => {
+        toast.dismiss()
+      }, toast.duration || 5000)
+
+      timeouts.push(timeout)
+    })
+
+    return () => {
+      timeouts.forEach((timeout) => clearTimeout(timeout))
+    }
+  }, [state.toasts])
+
+  return {
+    toast,
+    toasts: state.toasts,
+  }
+}
+-----------------------------------------------------------------------------------------------------------
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+body {
+  @apply bg-gradient-to-br from-purple-900 via-pink-800 to-orange-600 text-white;
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+* {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(139, 92, 246, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #ec4899, #a855f7);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, #db2777, #9333ea);
+}
+  ---------------------------------------------------------------------------------------------------------
+  import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs) {
+	return twMerge(clsx(inputs));
+}
+------------------------------------------------------------------------------------------------------------------
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from '@/App';
+import '@/index.css';
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <App />
+);
+--------------------------------------------------------------------------------------------------------------------
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+	darkMode: ['class'],
+	content: [
+		'./pages/**/*.{js,jsx}',
+		'./components/**/*.{js,jsx}',
+		'./app/**/*.{js,jsx}',
+		'./src/**/*.{js,jsx}',
+	],
+	theme: {
+		container: {
+			center: true,
+			padding: '2rem',
+			screens: {
+				'2xl': '1400px',
+			},
+		},
+		extend: {
+			colors: {
+				border: 'hsl(var(--border))',
+				input: 'hsl(var(--input))',
+				ring: 'hsl(var(--ring))',
+				background: 'hsl(var(--background))',
+				foreground: 'hsl(var(--foreground))',
+				primary: {
+					DEFAULT: 'hsl(var(--primary))',
+					foreground: 'hsl(var(--primary-foreground))',
+				},
+				secondary: {
+					DEFAULT: 'hsl(var(--secondary))',
+					foreground: 'hsl(var(--secondary-foreground))',
+				},
+				destructive: {
+					DEFAULT: 'hsl(var(--destructive))',
+					foreground: 'hsl(var(--destructive-foreground))',
+				},
+				muted: {
+					DEFAULT: 'hsl(var(--muted))',
+					foreground: 'hsl(var(--muted-foreground))',
+				},
+				accent: {
+					DEFAULT: 'hsl(var(--accent))',
+					foreground: 'hsl(var(--accent-foreground))',
+				},
+				popover: {
+					DEFAULT: 'hsl(var(--popover))',
+					foreground: 'hsl(var(--popover-foreground))',
+				},
+				card: {
+					DEFAULT: 'hsl(var(--card))',
+					foreground: 'hsl(var(--card-foreground))',
+				},
+			},
+			borderRadius: {
+				lg: 'var(--radius)',
+				md: 'calc(var(--radius) - 2px)',
+				sm: 'calc(var(--radius) - 4px)',
+			},
+			keyframes: {
+				'accordion-down': {
+					from: { height: 0 },
+					to: { height: 'var(--radix-accordion-content-height)' },
+				},
+				'accordion-up': {
+					from: { height: 'var(--radix-accordion-content-height)' },
+					to: { height: 0 },
+				},
+			},
+			animation: {
+				'accordion-down': 'accordion-down 0.2s ease-out',
+				'accordion-up': 'accordion-up 0.2s ease-out',
+			},
+		},
+	},
+	plugins: [require('tailwindcss-animate')],
+};
+-----------------------------------------------------------------------------------------------------------------------
+
+
+
